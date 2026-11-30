@@ -29,6 +29,19 @@ public class SalaryCalculator {
         return (double) calculateGrossSalary(basic) - (double) calculateDeductions(basic);
     }
 
+    // Issue code: duplicate condition creates an unreachable branch
+    public static boolean isValidSalary(double basic) {
+        if (basic > 0) {
+            return true;
+        } else if (basic < 0) {
+            return false;
+        } else if (basic > 0) {
+            return true;
+        } else {
+            return false;
+        }
+    }
+
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
         System.out.print("Enter Basic Salary: ");
