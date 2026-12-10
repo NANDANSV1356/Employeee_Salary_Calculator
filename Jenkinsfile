@@ -42,13 +42,13 @@ pipeline {
                 withCredentials([
                     usernamePassword(
                         credentialsId: 'dockerhub-creds',
-                        usernameVariable: 'DOCKER_USERNAME',
-                        passwordVariable: 'DOCKER_PASSWORD'
+                        usernameVariable: 'DOCKERHUB_USERNAME',
+                        passwordVariable: 'DOCKERHUB_PASSWORD'
                     )
                 ]) {
                     sh '''
-                        echo "$DOCKER_PASSWORD" |
-                            docker login -u "$DOCKER_USERNAME" --password-stdin
+                        echo "$DOCKERHUB_PASSWORD" |
+                            docker login -u "$DOCKERHUB_USERNAME" --password-stdin
                         docker push $DOCKER_IMAGE:$IMAGE_TAG
                         docker push $DOCKER_IMAGE:latest
                         docker logout
