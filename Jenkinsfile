@@ -7,7 +7,7 @@ pipeline {
     }
 
     environment {
-        'PATH+DOCKER' = "C:\\Users\\Student-A\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin"
+        DOCKER_EXE = "C:\\Users\\Student-A\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe"
         DOCKER_IMAGE = "nandansv1356/jenkins-docker-demo"
         IMAGE_TAG = "build-${BUILD_NUMBER}"
     }
@@ -29,13 +29,13 @@ pipeline {
         stage('Docker Image Build') {
             steps {
                 echo 'Building Docker image...'
-                bat 'docker build -t %DOCKER_IMAGE%:%IMAGE_TAG% .'
+                bat '"%DOCKER_EXE%" build -t %DOCKER_IMAGE%:%IMAGE_TAG% .'
             }
         }
 
         stage('Docker Image Tagging') {
             steps {
-                bat 'docker tag %DOCKER_IMAGE%:%IMAGE_TAG% %DOCKER_IMAGE%:latest'
+                bat '"%DOCKER_EXE%" tag %DOCKER_IMAGE%:%IMAGE_TAG% %DOCKER_IMAGE%:latest'
             }
         }
 
@@ -46,10 +46,10 @@ pipeline {
                     string(credentialsId: 'DOCKERHUB_TOKEN', variable: 'DOCKER_PASS')
                 ]) {
                     bat '''
-                        echo %DOCKER_PASS%| docker login -u %DOCKER_USER% --password-stdin
-                        docker push %DOCKER_IMAGE%:%IMAGE_TAG%
-                        docker push %DOCKER_IMAGE%:latest
-                        docker logout
+                        echo %DOCKER_PASS%| "%DOCKER_EXE%" login -u %DOCKER_USER% --password-stdin
+                        "%DOCKER_EXE%" push %DOCKER_IMAGE%:%IMAGE_TAG%
+                        "%DOCKER_EXE%" push %DOCKER_IMAGE%:latest
+                        "%DOCKER_EXE%" logout
                     '''
                 }
             }
