@@ -1,66 +1,69 @@
 pipeline {
     agent any
 
-    triggers {
-        githubPush()
-    }
-
-    tools {
-        jdk 'JDK 25'
-        maven 'Maven-3.10'
+    environment {
+        DOCKER_IMAGE = "nandansv1356/jenkins-docker-demo"
+        IMAGE_TAG = "build-${BUILD_NUMBER}"
     }
 
     stages {
         stage('Checkout') {
             steps {
                 git branch: 'main',
-                    url: 'https://github.com/NANDANSV3106/Employeee_Salary_Calculator'
+                    url: 'https://github.com'
             }
         }
 
-        stage('Build') {
+        stage('Application Build') {
             steps {
-                bat 'mvn clean compile'
+                echo 'Building Java application...'
+                sh 'mvn clean package'
             }
         }
 
-        stage('Unit Tests') {
+        stage('Docker Image Build') {
             steps {
-                bat 'mvn test'
+                echo 'Building Docker image...'
+                sh 'docker build -t $DOCKER_IMAGE:$IMAGE_TAG .'
             }
         }
 
-        stage('SonarQube Analysis') {
+        stage('Docker Image Tagging') {
             steps {
-                withSonarQubeEnv('SonarQube-Local') {
-                    bat '''
-                        mvn sonar:sonar ^
-                        -Dsonar.projectKey=Simple-Calculator-114 ^
-                        -Dsonar.projectName="Simple Calculator 114"
+                sh '''
+                    docker tag $DOCKER_IMAGE:$IMAGE_TAG \
+                        $DOCKER_IMAGE:latest
+                '''
+            }
+        }
+
+        stage('Push to Docker Hub') {
+            steps {
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'dockerhub-creds',
+                        usernameVariable: 'DOCKER_USERNAME',
+                        passwordVariable: 'DOCKER_PASSWORD'
+                    )
+                ]) {
+                    sh '''
+                        echo "$DOCKER_PASSWORD" |
+                            docker login -u "$DOCKER_USERNAME" --password-stdin
+                        docker push $DOCKER_IMAGE:$IMAGE_TAG
+                        docker push $DOCKER_IMAGE:latest
+                        docker logout
                     '''
                 }
-            }
-        }
-
-        stage('Package') {
-            steps {
-                bat 'mvn package'
             }
         }
     }
 
     post {
         success {
-            echo 'CI pipeline completed successfully.'
+            echo 'Docker image successfully pushed to Docker Hub!'
         }
         failure {
-            echo 'CI pipeline failed. Check Console Output.'
-        }
-        always {
-            junit testResults: 'target/surefire-reports/*.xml',
-                allowEmptyResults: true
-            archiveArtifacts artifacts: 'target/*.jar',
-                allowEmptyArchive: true
+            echo 'Pipeline failed. Check the Jenkins console output.'
         }
     }
 }
