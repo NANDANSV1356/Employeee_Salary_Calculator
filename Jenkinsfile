@@ -7,7 +7,7 @@ pipeline {
     }
 
     environment {
-        PATH+DOCKER = "C:\\Users\\Student-A\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin"
+        'PATH+DOCKER' = "C:\\Users\\Student-A\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin"
         DOCKER_IMAGE = "nandansv1356/jenkins-docker-demo"
         IMAGE_TAG = "build-${BUILD_NUMBER}"
     }
