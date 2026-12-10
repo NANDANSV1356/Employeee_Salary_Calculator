@@ -1,6 +1,11 @@
 pipeline {
     agent any
 
+    tools {
+        jdk 'JDK 25'
+        maven 'Maven-3.10'
+    }
+
     environment {
         DOCKER_IMAGE = "nandansv1356/jenkins-docker-demo"
         IMAGE_TAG = "build-${BUILD_NUMBER}"
@@ -10,7 +15,7 @@ pipeline {
         stage('Checkout') {
             steps {
                 git branch: 'main',
-                    url: 'https://github.com/NANDANSV3106/Employeee_Salary_Calculator'
+                    url: 'https://github.com'
             }
         }
 
