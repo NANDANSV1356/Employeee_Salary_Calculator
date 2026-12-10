@@ -10,7 +10,7 @@ pipeline {
         stage('Checkout') {
             steps {
                 git branch: 'main',
-                    url: 'https://github.com'
+                    url: 'https://github.com/NANDANSV3106/Employeee_Salary_Calculator'
             }
         }
 
