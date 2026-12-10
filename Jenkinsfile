@@ -17,40 +17,33 @@ pipeline {
         stage('Application Build') {
             steps {
                 echo 'Building Java application...'
-                sh 'mvn clean package'
+                bat 'mvn clean package'
             }
         }
 
         stage('Docker Image Build') {
             steps {
                 echo 'Building Docker image...'
-                sh 'docker build -t $DOCKER_IMAGE:$IMAGE_TAG .'
+                bat 'docker build -t %DOCKER_IMAGE%:%IMAGE_TAG% .'
             }
         }
 
         stage('Docker Image Tagging') {
             steps {
-                sh '''
-                    docker tag $DOCKER_IMAGE:$IMAGE_TAG \
-                        $DOCKER_IMAGE:latest
-                '''
+                bat 'docker tag %DOCKER_IMAGE%:%IMAGE_TAG% %DOCKER_IMAGE%:latest'
             }
         }
 
         stage('Push to Docker Hub') {
             steps {
                 withCredentials([
-                    usernamePassword(
-                        credentialsId: 'dockerhub-creds',
-                        usernameVariable: 'DOCKERHUB_USERNAME',
-                        passwordVariable: 'DOCKERHUB_PASSWORD'
-                    )
+                    string(credentialsId: 'DOCKERHUB_USERNAME', variable: 'DOCKER_USER'),
+                    string(credentialsId: 'DOCKERHUB_TOKEN', variable: 'DOCKER_PASS')
                 ]) {
-                    sh '''
-                        echo "$DOCKERHUB_PASSWORD" |
-                            docker login -u "$DOCKERHUB_USERNAME" --password-stdin
-                        docker push $DOCKER_IMAGE:$IMAGE_TAG
-                        docker push $DOCKER_IMAGE:latest
+                    bat '''
+                        echo %DOCKER_PASS%| docker login -u %DOCKER_USER% --password-stdin
+                        docker push %DOCKER_IMAGE%:%IMAGE_TAG%
+                        docker push %DOCKER_IMAGE%:latest
                         docker logout
                     '''
                 }
